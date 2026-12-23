@@ -1,5 +1,7 @@
 # AI Analytics Studio
 
+[Open the live portfolio demo on Vercel](https://ai-analytics-studio-liart.vercel.app).
+
 An AI-assisted, browser-based business intelligence authoring tool. The long-term goal is to replace day-to-day report authoring workflows in Power BI Desktop.
 
 ## Phase one

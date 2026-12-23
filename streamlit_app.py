@@ -16,8 +16,8 @@ from analytics import AGGREGATIONS, Measure, default_measures, profile, query, r
 def load_dataset() -> tuple[pd.DataFrame, str, str]:
     with st.sidebar:
         st.header("Data source")
-        if os.environ.get("STUDIO_WEBSOCKET_UPLOAD") == "1":
-            from websocket_upload import select_file
+        if os.environ.get("STUDIO_SESSION_FILES") == "1":
+            from session_files import select_file
 
             source = select_file()
         else:
@@ -209,7 +209,12 @@ def main() -> None:
         st.dataframe(filtered.head(1000), hide_index=True)
         if len(filtered) > 1000:
             st.caption("Showing the first 1,000 rows. The export includes all matching rows.")
-        st.download_button("Download filtered CSV", lambda: filtered.to_csv(index=False), "filtered-data.csv", "text/csv")
+        if os.environ.get("STUDIO_SESSION_FILES") == "1":
+            from session_files import download_csv
+
+            download_csv(filtered)
+        else:
+            st.download_button("Download filtered CSV", lambda: filtered.to_csv(index=False), "filtered-data.csv", "text/csv")
 
     with calculations:
         measure_editor(filtered, numbers, measures)

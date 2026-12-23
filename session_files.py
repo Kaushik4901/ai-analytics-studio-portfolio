@@ -1,8 +1,10 @@
-"""Send a small Vercel upload through the active Streamlit session."""
+"""Transfer Vercel uploads and exports through the active Streamlit session."""
 
 from base64 import b64decode
 from binascii import Error
+from uuid import uuid4
 
+import pandas as pd
 import streamlit as st
 
 
@@ -84,3 +86,43 @@ def select_file() -> tuple[str, bytes] | None:
             except (ValueError, Error):
                 st.error("Choose a valid CSV or XLSX file of 4 MB or less.")
     return st.session_state.get("studio_upload_data")
+
+
+csv_downloader = st.components.v2.component(
+    "studio_session_download",
+    html='<button type="button">Download filtered CSV</button>',
+    css="""
+        button {
+            background: var(--st-secondary-background-color);
+            color: var(--st-text-color);
+            border: 1px solid var(--st-border-color, currentColor);
+            border-radius: .375rem;
+            padding: .35rem .6rem;
+        }
+    """,
+    js="""
+        export default function({parentElement, data, setTriggerValue}) {
+            const button = parentElement.querySelector('button');
+            button.onclick = () => setTriggerValue('request', true);
+            if (!data?.id || button.dataset.downloadId === data.id) return;
+            button.dataset.downloadId = data.id;
+            const url = URL.createObjectURL(new Blob([data.csv], {type: 'text/csv;charset=utf-8'}));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'filtered-data.csv';
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+    """,
+)
+
+
+def download_csv(frame: pd.DataFrame) -> None:
+    def queue_download() -> None:
+        st.session_state.studio_csv_download = {"id": uuid4().hex, "csv": frame.to_csv(index=False)}
+
+    csv_downloader(
+        key="studio_csv_export",
+        data=st.session_state.pop("studio_csv_download", None),
+        on_request_change=queue_download,
+    )
