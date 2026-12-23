@@ -1,0 +1,13 @@
+.venv/
+.env
+.env.*
+.streamlit/secrets.toml
+.wrangler/
+__pycache__/
+Dockerfile
+.dockerignore
+cloudflare/
+wrangler.toml
+render.yaml
+docs/
+prototype.html
