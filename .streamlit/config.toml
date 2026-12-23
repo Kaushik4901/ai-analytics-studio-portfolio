@@ -1,0 +1,33 @@
+[server]
+maxUploadSize = 20
+
+[theme]
+base = "light"
+font = "sans serif"
+baseRadius = "medium"
+showWidgetBorder = true
+showSidebarBorder = true
+
+[theme.light]
+primaryColor = "#0B766E"
+backgroundColor = "#F4F7FB"
+secondaryBackgroundColor = "#E7EEF6"
+textColor = "#14263D"
+borderColor = "#C9D6E4"
+chartCategoricalColors = ["#0B766E", "#4263BF", "#A35011", "#944A83", "#22729D", "#637324"]
+
+[theme.light.sidebar]
+backgroundColor = "#EAF0F7"
+secondaryBackgroundColor = "#FFFFFF"
+
+[theme.dark]
+primaryColor = "#60DCC8"
+backgroundColor = "#0E1728"
+secondaryBackgroundColor = "#18263B"
+textColor = "#E8F0FA"
+borderColor = "#344761"
+chartCategoricalColors = ["#60DCC8", "#9BABFF", "#F1B77F", "#E5A3D3", "#83D4FF", "#C0D780"]
+
+[theme.dark.sidebar]
+backgroundColor = "#131E31"
+secondaryBackgroundColor = "#203149"

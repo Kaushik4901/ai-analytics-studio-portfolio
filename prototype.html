@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Analytics Studio · Dashboard concept</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --workspace: #f4f7fb;
+      --paper: #fff;
+      --ink: #14263d;
+      --muted: #455c74;
+      --line: #c9d6e4;
+      --accent: #0b766e;
+      --accent-ink: #fff;
+      --tint: #dcefea;
+      --surface: #eaf0f7;
+      --dark: #14263d;
+      --bar: #0b766e;
+    }
+    :root:has(#dark-mode:checked) {
+      color-scheme: dark;
+      --workspace: #0e1728;
+      --paper: #18263b;
+      --ink: #e8f0fa;
+      --muted: #b5c6dd;
+      --line: #435975;
+      --accent: #60dcc8;
+      --accent-ink: #0e1728;
+      --tint: #18443f;
+      --surface: #131e31;
+      --dark: #0b1220;
+      --bar: #60dcc8;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--workspace); color: var(--ink); font: 14px/1.5 system-ui, sans-serif; }
+    a { color: inherit; }
+    a:focus-visible { outline: 2px solid #258e7b; outline-offset: 4px; }
+    h1, h2, h3, p, figure, dl { margin: 0; }
+    h1 { font-size: clamp(24px, 3vw, 34px); line-height: 1.15; letter-spacing: -.04em; }
+    h2 { font-size: 17px; }
+    h3 { font-size: 14px; }
+    ul { margin: 0; padding-left: 18px; }
+    small { display: block; color: var(--muted); }
+    button, select, input { padding: 7px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font: inherit; }
+    button:disabled, select:disabled { opacity: .82; }
+    code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+    .top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 14px clamp(16px, 3vw, 38px); background: var(--dark); color: #fff; }
+    .brand { font-weight: 750; letter-spacing: -.02em; }
+    .navigation { display: flex; flex-wrap: wrap; gap: 16px; }
+    .navigation a { text-decoration: none; color: #d7e4e7; }
+    .navigation a:hover { text-decoration: underline; }
+    .prototype-label { margin-left: auto; color: #c9d9dd; font-size: 12px; }
+    .theme-switch { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
+    .theme-switch input { accent-color: #60dcc8; }
+    .workspace { max-width: 1600px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 38px) 42px; }
+    .title-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .title-row small { margin-bottom: 4px; }
+    .editor { display: grid; grid-template-columns: minmax(172px, .85fr) minmax(0, 3.4fr) minmax(232px, 1.2fr); gap: 14px; align-items: start; }
+    .panel, .card { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+    .panel { padding: 15px; }
+    .panel > * + *, .inspector > * + * { margin-top: 12px; }
+    .source { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 18px; }
+    .source > * + * { margin-top: 0; }
+    .source-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .source-actions label, .control { display: grid; gap: 4px; color: var(--muted); }
+    .source-actions button { align-self: end; }
+    .status { font-size: 12px; color: var(--accent); font-weight: 650; }
+    .controls { display: grid; gap: 10px; }
+    .control select, .control input { width: 100%; min-width: 0; }
+    .visual-types { display: flex; flex-wrap: wrap; gap: 5px; padding: 0; list-style: none; }
+    .visual-types li { padding: 3px 7px; border: 1px solid var(--line); border-radius: 6px; }
+    .visual-types [aria-current] { background: var(--tint); color: var(--accent); font-weight: 700; }
+    .formula { padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+    .measure-list { display: grid; gap: 6px; padding: 0; list-style: none; }
+    .canvas { min-width: 0; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .card { padding: 14px; }
+    .metric dt { color: var(--muted); }
+    .metric dd { margin: 2px 0; font-size: clamp(20px, 2.7vw, 32px); font-weight: 750; letter-spacing: -.04em; }
+    .metric small { color: var(--accent); font-size: 11px; font-weight: 500; letter-spacing: 0; }
+    .chart { margin-top: 12px; border-color: #258e7b; }
+    .chart figcaption { font-weight: 700; }
+    .chart-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; margin-top: 15px; }
+    .axis { display: flex; flex-direction: column; justify-content: space-between; height: 156px; color: var(--muted); font-size: 11px; }
+    .bars { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); min-width: 0; height: 156px; align-items: end; gap: 5%; padding: 0 5%; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to top, transparent 0 38px, var(--line) 38px 39px); }
+    .bar { height: var(--height); background: var(--bar); border-radius: 4px 4px 0 0; }
+    .months { grid-column: 2; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5%; padding: 0 5%; color: var(--muted); text-align: center; font-size: 11px; }
+    .table-card { margin-top: 12px; }
+    .table-scroll { overflow: auto; }
+    table { width: 100%; margin-top: 8px; border-collapse: collapse; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    thead th { color: var(--muted); font-size: 12px; }
+    .numeric { text-align: right; }
+    .bindings { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 10px; }
+    .bindings dt { color: var(--muted); }
+    .bindings dd { margin: 0; overflow-wrap: anywhere; }
+    .fields { display: grid; gap: 7px; padding: 0; list-style: none; }
+    .fields li { border-top: 1px solid var(--line); padding-top: 6px; }
+    .assistant { background: var(--surface); }
+    .assistant button { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .secondary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+
+    @media (max-width: 940px) {
+      .editor { grid-template-columns: minmax(0, 1fr) minmax(210px, .52fr); }
+      .slicer-panel { grid-column: 1 / -1; }
+      .controls { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .editor, .secondary { grid-template-columns: minmax(0, 1fr); }
+      .prototype-label { width: 100%; margin: 0; }
+      .metrics { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <span class="brand">AI Analytics Studio</span>
+    <nav class="navigation" aria-label="Workspace views">
+      <a href="#source">Upload</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#data">Data</a>
+      <a href="#measures">Measures</a>
+    </nav>
+    <span class="prototype-label">Static concept · Sample data</span>
+    <label class="theme-switch"><input id="dark-mode" type="checkbox"> Dark mode</label>
+  </header>
+
+  <main class="workspace">
+    <section id="source" class="panel source" aria-labelledby="source-title">
+      <div>
+        <h2 id="source-title">Upload a data source</h2>
+        <p>Upload a CSV or Excel (.xlsx) file to generate a dashboard and slicers.</p>
+      </div>
+      <div class="source-actions" role="group" aria-label="Source controls">
+        <label>Excel sheet <select disabled><option>Sales</option></select></label>
+        <button disabled>Choose file</button>
+      </div>
+      <p class="status">Sample source · sales.xlsx</p>
+    </section>
+
+    <section id="dashboard" aria-labelledby="dashboard-title">
+      <header class="title-row">
+        <div>
+          <small>Auto-generated from the Sales sheet</small>
+          <h1 id="dashboard-title">Sales overview</h1>
+        </div>
+        <button disabled>Save dashboard</button>
+      </header>
+
+      <div class="editor">
+        <aside class="panel slicer-panel" aria-labelledby="slicers-title">
+          <h2 id="slicers-title">Slicers</h2>
+          <small>Applies to this dashboard</small>
+          <div class="controls">
+            <label class="control">Order date <select disabled><option>Jan–Jun 2026</option></select></label>
+            <label class="control">Region <select disabled><option>All regions</option><option>West</option><option>Central</option><option>East</option></select></label>
+            <label class="control">Category <select disabled><option>All categories</option><option>Accessories</option><option>Hardware</option></select></label>
+            <label class="control">Revenue range <select disabled><option>Any amount</option></select></label>
+          </div>
+          <button disabled>Reset slicers</button>
+        </aside>
+
+        <div class="canvas">
+          <div class="toolbar" role="group" aria-label="Dashboard controls">
+            <button disabled>Add visual</button>
+            <button disabled>Add slicer</button>
+            <a href="#measures">Create measure</a>
+          </div>
+          <dl class="metrics" aria-label="Sales metrics">
+            <div class="card metric"><dt>Revenue</dt><dd>$2.40M<small>+12% vs prior period</small></dd></div>
+            <div class="card metric"><dt>Orders</dt><dd>18,420<small>+8% vs prior period</small></dd></div>
+            <div class="card metric"><dt>Average order</dt><dd>$130.29<small>+4% vs prior period</small></dd></div>
+          </dl>
+          <figure class="card chart">
+            <figcaption>Monthly revenue</figcaption>
+            <small>Jan–Jun 2026 · USD</small>
+            <div class="chart-body" role="img" aria-label="Monthly revenue: January $300,000, February $350,000, March $340,000, April $420,000, May $450,000, June $540,000.">
+              <div class="axis" aria-hidden="true"><span>$600K</span><span>$450K</span><span>$300K</span><span>$150K</span><span>$0</span></div>
+              <div class="bars" aria-hidden="true">
+                <div class="bar" style="--height: 50%"></div><div class="bar" style="--height: 58.33%"></div><div class="bar" style="--height: 56.67%"></div>
+                <div class="bar" style="--height: 70%"></div><div class="bar" style="--height: 75%"></div><div class="bar" style="--height: 90%"></div>
+              </div>
+              <div class="months" aria-hidden="true"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span></div>
+            </div>
+          </figure>
+          <section class="card table-card" aria-labelledby="regions-title">
+            <h2 id="regions-title">Revenue by region</h2>
+            <div class="table-scroll">
+              <table aria-labelledby="regions-title">
+                <thead><tr><th scope="col">Region</th><th scope="col" class="numeric">Revenue</th><th scope="col" class="numeric">Orders</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">West</th><td class="numeric">$980,000</td><td class="numeric">7,530</td></tr>
+                  <tr><th scope="row">Central</th><td class="numeric">$790,000</td><td class="numeric">6,040</td></tr>
+                  <tr><th scope="row">East</th><td class="numeric">$630,000</td><td class="numeric">4,850</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <aside class="inspector" aria-label="Visual configuration and AI">
+          <section class="panel" aria-labelledby="visual-title">
+            <h2 id="visual-title">Customize visual</h2>
+            <h3>Selected · Monthly revenue</h3>
+            <ul class="visual-types" aria-label="Visual types">
+              <li aria-current="true">Column</li><li>Bar</li><li>Line</li><li>Area</li><li>Scatter</li><li>Donut</li><li>KPI</li><li>Table</li>
+            </ul>
+            <label class="control">Title <input value="Monthly revenue" disabled></label>
+            <dl class="bindings">
+              <dt>X axis</dt><dd>Order date · Month</dd>
+              <dt>Y axis</dt><dd>Revenue · Measure</dd>
+              <dt>Filters</dt><dd>Dashboard slicers</dd>
+            </dl>
+            <button disabled>Change field bindings</button>
+          </section>
+          <section class="panel" aria-labelledby="fields-title">
+            <h2 id="fields-title">Fields</h2>
+            <ul class="fields">
+              <li><strong>Sales</strong><small>Order ID · Order date · Region · Category · Revenue</small></li>
+              <li><strong>Measures</strong><small>Revenue · Orders · Average order</small></li>
+            </ul>
+          </section>
+          <section class="panel assistant" aria-labelledby="ai-title">
+            <h2 id="ai-title">AI assistant</h2>
+            <p>“Show revenue by product category.”</p>
+            <div>
+              <h3>Draft · Revenue by category</h3>
+              <small>Bar chart · Sales.Category · Revenue · Dashboard slicers</small>
+            </div>
+            <button disabled>Apply to dashboard</button>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <div class="secondary">
+      <section id="data" class="panel" aria-labelledby="data-title">
+        <h2 id="data-title">Data preview</h2>
+        <p><strong>Sales</strong> <small>sales.xlsx · Sales sheet</small></p>
+        <div class="toolbar">
+          <button disabled>Change column type</button><button disabled>Export CSV</button>
+        </div>
+        <div class="table-scroll">
+          <table aria-label="Sample rows from the Sales dataset">
+            <thead><tr><th scope="col">Order ID</th><th scope="col">Order date</th><th scope="col">Category</th><th scope="col" class="numeric">Revenue</th></tr></thead>
+            <tbody>
+              <tr><td>S-108</td><td>2026-06-28</td><td>Accessories</td><td class="numeric">$120.00</td></tr>
+              <tr><td>S-203</td><td>2026-06-29</td><td>Hardware</td><td class="numeric">$248.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="measures" class="panel" aria-labelledby="measures-title">
+        <h2 id="measures-title">Measure editor</h2>
+        <h3>Saved measures</h3>
+        <ul class="measure-list">
+          <li><code>Revenue = SUM(Sales[Revenue])</code></li>
+          <li><code>Orders = DISTINCTCOUNT(Sales[Order ID])</code></li>
+          <li>Average order</li>
+        </ul>
+        <h3>Edit formula · Average order</h3>
+        <p class="formula"><code>Average order = DIVIDE([Revenue], [Orders])</code></p>
+        <p><strong>$130.29</strong> <small>Preview with current slicers · Valid formula</small></p>
+        <button disabled>Save measure</button>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
