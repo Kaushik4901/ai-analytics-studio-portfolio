@@ -3,7 +3,7 @@
   "fluid": true,
   "functions": {
     "asgi.py": {
-      "includeFiles": "{streamlit_app.py,analytics.py,.streamlit/config.toml}",
+      "includeFiles": "{streamlit_app.py,analytics.py,websocket_upload.py,.streamlit/config.toml}",
       "excludeFiles": "{prototype.html,docs/**,cloudflare/**,.venv/**}"
     }
   }

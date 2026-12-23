@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 from io import BytesIO
+import os
 from zipfile import BadZipFile
 
 from openpyxl.utils.exceptions import InvalidFileException
@@ -15,17 +16,24 @@ from analytics import AGGREGATIONS, Measure, default_measures, profile, query, r
 def load_dataset() -> tuple[pd.DataFrame, str, str]:
     with st.sidebar:
         st.header("Data source")
-        upload = st.file_uploader("Upload CSV or Excel", type=["csv", "xlsx"])
-        if upload is None:
+        if os.environ.get("STUDIO_WEBSOCKET_UPLOAD") == "1":
+            from websocket_upload import select_file
+
+            source = select_file()
+        else:
+            upload = st.file_uploader("Upload CSV or Excel", type=["csv", "xlsx"])
+            source = (upload.name, upload.getvalue()) if upload is not None else None
+
+        if source is None:
             st.session_state.pop("dataset", None)
             st.session_state.pop("excel_sheets", None)
             return sample_data(), "Sample sales data", "sample"
 
-        content = upload.getvalue()
+        filename, content = source
         fingerprint = sha256(content).hexdigest()
         sheet = None
         try:
-            if upload.name.lower().endswith(".xlsx"):
+            if filename.lower().endswith(".xlsx"):
                 cached_excel = st.session_state.get("excel_sheets")
                 if cached_excel is None or cached_excel[0] != fingerprint:
                     with pd.ExcelFile(BytesIO(content), engine="openpyxl") as workbook:
@@ -36,7 +44,7 @@ def load_dataset() -> tuple[pd.DataFrame, str, str]:
             cached_dataset = st.session_state.get("dataset")
             if cached_dataset is None or cached_dataset[0] != dataset_id:
                 frame = read_source(content, sheet)
-                st.session_state.dataset = (dataset_id, frame, upload.name, sheet)
+                st.session_state.dataset = (dataset_id, frame, filename, sheet)
         except (ValueError, OSError, KeyError, BadZipFile, InvalidFileException):
             st.error("This file or sheet could not be read. Check that it is a populated UTF-8 CSV or a valid .xlsx workbook.")
             if "dataset" not in st.session_state:
