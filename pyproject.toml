@@ -1,2 +1,17 @@
+[project]
+name = "ai-analytics-studio"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "streamlit==1.69.0",
+    "pandas>=2.2,<4",
+    "openpyxl>=3.1,<4",
+    "plotly>=6,<7",
+    "duckdb>=1.4,<2",
+]
+
+[tool.uv]
+package = false
+
 [tool.vercel]
 entrypoint = "asgi:app"
